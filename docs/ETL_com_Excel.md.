@@ -1,0 +1,89 @@
+# ETL com Excel — Preparação e Tratamento dos Dados de Vendas
+
+## 1. Visão geral do processo
+
+Nesta etapa do projeto SalesPulse Analytics, utilizei o Microsoft Excel para consolidar, organizar, padronizar e preparar dados de vendas de um e-commerce referentes ao período de janeiro a junho.
+
+O objetivo foi transformar arquivos de origem em uma base estruturada, consistente e adequada para análises posteriores utilizando SQL e Power BI.
+
+O processo foi desenvolvido considerando princípios de ETL (Extract, Transform, Load), fundamentais na área de análise e engenharia de dados.
+
+## 2. Extração e consolidação dos dados
+
+Inicialmente, foram utilizados arquivos de vendas exportados mensalmente pela plataforma de e-commerce.
+
+As bases foram reunidas em uma única planilha, permitindo analisar o período de janeiro a junho de forma integrada.
+
+Essa consolidação facilitou a comparação entre períodos e possibilitou uma visão mais abrangente do desempenho comercial.
+
+## 3. Organização e padronização
+
+Após a consolidação, foi realizada a organização das informações, considerando campos importantes para as análises, como:
+
+- Data e horário dos pedidos;
+- Identificação dos produtos;
+- Categorias;
+- Quantidades vendidas;
+- Valores dos produtos;
+- Subtotais e valores totais;
+- Informações de localização das vendas;
+- Status dos pedidos.
+
+Também foram realizadas adequações na estrutura dos dados para facilitar sua utilização nas próximas etapas do projeto.
+
+## 4. Classificação e categorização dos produtos
+
+Uma das etapas importantes foi a padronização dos nomes e agrupamento dos produtos em categorias.
+
+Para isso, foram utilizadas fórmulas condicionais do Excel, como SE e CONT.SE, permitindo identificar palavras-chave nas descrições dos produtos e classificá-los em grupos.
+
+Essa organização tornou possível analisar o desempenho comercial por categoria, reduzindo a fragmentação causada por diferentes descrições de produtos semelhantes.
+
+## 5. Análise exploratória no Excel
+
+Com a base consolidada e organizada, foram realizadas análises preliminares para identificar padrões de comportamento das vendas.
+
+Entre os indicadores explorados estão:
+
+- Produtos com maior volume de vendas;
+- Categorias com maior participação;
+- Faturamento ao longo dos meses;
+- Dias da semana com maior movimentação;
+- Horários de maior concentração de pedidos;
+- Distribuição geográfica das vendas.
+
+Essas análises ajudaram a identificar oportunidades de investigação e definir os indicadores que serão aprofundados nas próximas etapas.
+
+## 6. Anonimização e proteção dos dados
+
+Antes da publicação dos arquivos no GitHub, foram removidas informações pessoais e identificadores sensíveis, como nomes de compradores, telefones, endereços, CEPs e números de rastreamento.
+
+Também foi criado um identificador anonimizado para preservar a associação entre registros pertencentes ao mesmo pedido, sem expor os identificadores originais.
+
+Essa etapa permitiu disponibilizar uma versão pública da base, reduzindo a exposição de informações pessoais.
+
+## 7. Resultado da preparação
+
+Ao final do processo, foi obtida uma base consolidada e anonimizada, organizada para dar continuidade ao projeto.
+
+O trabalho realizado no Excel estabeleceu a primeira camada de preparação dos dados e criou condições para avançar para as próximas ferramentas.
+
+## 8. Próximas etapas
+
+A evolução do projeto seguirá com:
+
+1. Importação da base para um banco de dados SQLite.
+2. Exploração e validação dos dados utilizando SQL.
+3. Aplicação de consultas para análise de vendas.
+4. Desenvolvimento de indicadores de desempenho.
+5. Construção de dashboards interativos no Power BI.
+
+## 9. Tecnologias utilizadas
+
+- Microsoft Excel — consolidação, organização, padronização e análise exploratória.
+- Fórmulas SE e CONT.SE — classificação condicional dos produtos.
+- GitHub — versionamento e documentação do projeto.
+
+---
+
+**SalesPulse Analytics — Transformando dados de vendas em informações para decisões de negócio.**
