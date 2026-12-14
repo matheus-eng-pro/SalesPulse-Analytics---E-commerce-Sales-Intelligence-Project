@@ -84,6 +84,100 @@ A evolução do projeto seguirá com:
 - Fórmulas SE e CONT.SE — classificação condicional dos produtos.
 - GitHub — versionamento e documentação do projeto.
 
----
+## 10. Transformações realizadas — exemplos da base
 
-**SalesPulse Analytics — Transformando dados de vendas em informações para decisões de negócio.**
+### 10.1. Redução e organização das colunas
+
+A base de origem, identificada como Livro 1.0, contém 3.960 registros e 55 colunas.
+
+Na versão Livro 3.0, a estrutura passou a apresentar 3.960 registros e 37 colunas.
+
+Essa etapa resultou em uma estrutura mais objetiva, reunindo informações relevantes para a análise comercial, como identificação do produto, categoria, quantidade, valores, data, horário e localização.
+
+**Exemplo:**
+
+| Versão | Quantidade de colunas |
+|---|---:|
+| Livro 1.0 | 55 |
+| Livro 3.0 | 37 |
+
+### 10.2. Padronização dos campos
+
+Foram organizados nomes de campos para facilitar a identificação das informações.
+
+**Exemplos de correspondência entre os arquivos:**
+
+| Campo de origem | Campo organizado |
+|---|---|
+| ID do pedido | ID_pedido |
+| Status do pedido | Status_pedido |
+| Nome do Produto | PRODUTO |
+| Nome da variação | VARIAÇÃO |
+| Data de criação do pedido | DATA_PEDIDO |
+| Hora de criação do pedido | HORA_DO_PEDIDO |
+
+### 10.3. Organização dos valores comerciais
+
+A versão consolidada apresenta campos específicos para análise financeira e operacional.
+
+Entre eles:
+
+- Preço original;
+- Preço acordado;
+- Quantidade;
+- Subtotal;
+- Valor total;
+- Valor do frete;
+- Taxa de comissão;
+- Taxa de serviço.
+
+**Exemplo de registro observado na base:**
+
+| Indicador | Valor |
+|---|---:|
+| Preço acordado | R$ 18,90 |
+| Quantidade | 1 |
+| Subtotal | R$ 18,90 |
+| Frete | R$ 12,04 |
+
+Esses campos permitem desenvolver análises de faturamento, volume comercializado e custos associados às vendas.
+
+### 10.4. Categorização dos produtos
+
+A base consolidada apresenta uma coluna específica de categoria, permitindo agrupar produtos por famílias comerciais.
+
+**Exemplos encontrados:**
+
+- Massa Plástica;
+- Thinner e Solventes;
+- Fitas Crepe;
+- Catalisadores;
+- Gesso;
+- Colas e Adesivos;
+- Discos de Corte.
+
+Essa classificação permite comparar o desempenho das categorias e identificar quais grupos possuem maior participação nas vendas.
+
+### 10.5. Organização temporal
+
+A base possui campos separados para data e horário dos pedidos.
+
+Exemplo de registro:
+
+- Data: 02/01/2026;
+- Horário: 14:10:00;
+- Mês de origem: JANEIRO.
+
+Essa estrutura permite investigar padrões de vendas por dia da semana, mês e horário.
+
+### 10.6. Preparação da versão pública
+
+Foi criada uma versão CSV com 33 colunas e 3.960 registros, com nomes de campos padronizados e sem campos de nome de usuário, telefone, endereço de entrega, bairro ou CEP.
+
+A versão pública deve passar por uma revisão adicional de privacidade antes de ser disponibilizada no GitHub.
+
+### 10.7. Resultado
+
+As transformações estruturais observadas reduziram a quantidade de colunas de 55 para 37 na versão consolidada e para 33 na versão CSV pública, mantendo os 3.960 registros.
+
+A base está organizada para dar continuidade ao processo de exploração, validação e análise utilizando SQL e Power BI.
