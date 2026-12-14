@@ -1,183 +1,225 @@
-# ETL com Excel — Preparação e Tratamento dos Dados de Vendas
+# ETL e Preparação dos Dados com Excel
 
-## 1. Visão geral do processo
+## Projeto SalesPulse Analytics
 
-Nesta etapa do projeto SalesPulse Analytics, utilizei o Microsoft Excel para consolidar, organizar, padronizar e preparar dados de vendas de um e-commerce referentes ao período de janeiro a junho.
+## 1. Visão geral
 
-O objetivo foi transformar arquivos de origem em uma base estruturada, consistente e adequada para análises posteriores utilizando SQL e Power BI.
+Esta etapa do projeto SalesPulse Analytics teve como objetivo preparar e organizar uma base de dados de vendas referente ao período de janeiro a junho de 2026.
 
-O processo foi desenvolvido considerando princípios de ETL (Extract, Transform, Load), fundamentais na área de análise e engenharia de dados.
+O trabalho foi realizado utilizando o Microsoft Excel, com foco na limpeza, padronização, transformação, anonimização e estruturação das informações.
 
-## 2. Extração e consolidação dos dados
+A preparação da base foi necessária para garantir maior consistência dos dados e facilitar sua utilização nas etapas seguintes do projeto, envolvendo SQL, SQLite, DBeaver e Power BI.
 
-Inicialmente, foram utilizados arquivos de vendas exportados mensalmente pela plataforma de e-commerce.
+## 2. Consolidação e organização da base
 
-As bases foram reunidas em uma única planilha, permitindo analisar o período de janeiro a junho de forma integrada.
+Inicialmente, os dados de vendas foram organizados em uma única tabela, reunindo as informações referentes aos meses de janeiro a junho de 2026.
 
-Essa consolidação facilitou a comparação entre períodos e possibilitou uma visão mais abrangente do desempenho comercial.
+Essa consolidação permitiu trabalhar com uma base única, facilitando a análise do desempenho comercial ao longo do período.
 
-## 3. Organização e padronização
+## 3. Tratamento de células vazias
 
-Após a consolidação, foi realizada a organização das informações, considerando campos importantes para as análises, como:
+Durante a preparação da planilha, foi realizada uma etapa de tratamento das células que estavam sem preenchimento.
 
-- Data e horário dos pedidos;
-- Identificação dos produtos;
-- Categorias;
-- Quantidades vendidas;
-- Valores dos produtos;
-- Subtotais e valores totais;
-- Informações de localização das vendas;
-- Status dos pedidos.
+O objetivo foi melhorar a consistência das informações e reduzir lacunas que poderiam prejudicar as análises posteriores.
 
-Também foram realizadas adequações na estrutura dos dados para facilitar sua utilização nas próximas etapas do projeto.
+Essa etapa faz parte do processo de limpeza de dados (Data Cleaning), contribuindo para uma base mais organizada e confiável.
 
-## 4. Classificação e categorização dos produtos
+## 4. Separação de data e horário
 
-Uma das etapas importantes foi a padronização dos nomes e agrupamento dos produtos em categorias.
+Originalmente, as informações de data e horário estavam armazenadas juntas em uma única coluna.
 
-Para isso, foram utilizadas fórmulas condicionais do Excel, como SE e CONT.SE, permitindo identificar palavras-chave nas descrições dos produtos e classificá-los em grupos.
+Para facilitar as análises temporais, foram utilizadas duas fórmulas no Excel para separar essas informações.
 
-Essa organização tornou possível analisar o desempenho comercial por categoria, reduzindo a fragmentação causada por diferentes descrições de produtos semelhantes.
+### 4.1. Extração da data
 
-## 5. Análise exploratória no Excel
+Fórmula utilizada:
 
-Com a base consolidada e organizada, foram realizadas análises preliminares para identificar padrões de comportamento das vendas.
+```excel
+=DATA(ESQUERDA(J2;4);EXT.TEXTO(J2;6;2);EXT.TEXTO(J2;9;2))
+```
 
-Entre os indicadores explorados estão:
+A fórmula utiliza as funções `ESQUERDA`, `EXT.TEXTO` e `DATA` para extrair o ano, o mês e o dia do campo original, convertendo as informações em um valor de data reconhecido pelo Excel.
 
-- Produtos com maior volume de vendas;
-- Categorias com maior participação;
-- Faturamento ao longo dos meses;
-- Dias da semana com maior movimentação;
-- Horários de maior concentração de pedidos;
-- Distribuição geográfica das vendas.
+### 4.2. Extração do horário
 
-Essas análises ajudaram a identificar oportunidades de investigação e definir os indicadores que serão aprofundados nas próximas etapas.
+Fórmula utilizada:
+
+```excel
+=TEMPO(EXT.TEXTO(J2;12;2);EXT.TEXTO(J2;15;2);0)
+```
+
+A fórmula utiliza as funções `EXT.TEXTO` e `TEMPO` para extrair as horas e os minutos, criando um campo de horário independente.
+
+### 4.3. Benefícios
+
+A separação desses campos permite:
+
+- Analisar as vendas por dia;
+- Identificar os dias da semana com maior volume de vendas;
+- Identificar os horários de maior movimentação;
+- Facilitar análises temporais utilizando SQL e Power BI.
+
+## 5. Classificação e padronização dos produtos
+
+Foi criada uma nova coluna chamada `CATEGORIA`, utilizando uma fórmula com as funções `SE` e `CONT.SE`.
+
+A fórmula identifica palavras-chave presentes na descrição dos produtos e atribui automaticamente uma categoria correspondente.
+
+### 5.1. Categorias criadas
+
+1. Massa Plástica;
+2. Discos de Corte;
+3. Catalisadores;
+4. Thinner e Solventes;
+5. Fitas Crepe;
+6. Gesso;
+7. Silicones e Selantes;
+8. Colas e Adesivos;
+9. Tintas, Corantes e Resinas;
+10. Pintura e Aplicação;
+11. Ferramentas e Ferragens;
+12. Outros.
+
+A categoria "Outros" foi utilizada como classificação residual para produtos que não correspondiam às condições anteriores da fórmula.
+
+### 5.2. Lógica aplicada
+
+A função `CONT.SE` identifica a presença de palavras-chave na descrição do produto.
+
+A função `SE` determina qual categoria será atribuída conforme as condições estabelecidas.
+
+A sequência das condições influencia o resultado: quando uma descrição corresponde a mais de uma condição, prevalece a primeira categoria identificada.
+
+### 5.3. Benefícios
+
+A categorização permite:
+
+- Agrupar produtos semelhantes;
+- Analisar o faturamento por categoria;
+- Identificar os grupos de produtos com maior volume de vendas;
+- Comparar o desempenho comercial entre categorias;
+- Construir indicadores e gráficos mais organizados no Power BI.
 
 ## 6. Anonimização e proteção dos dados
 
-Antes da publicação dos arquivos no GitHub, foram removidas informações pessoais e identificadores sensíveis, como nomes de compradores, telefones, endereços, CEPs e números de rastreamento.
+Uma etapa importante do projeto foi a remoção de informações pessoais e identificadores dos clientes, com o objetivo de proteger a privacidade e permitir o compartilhamento da base em um projeto público de portfólio.
 
-Também foi criado um identificador anonimizado para preservar a associação entre registros pertencentes ao mesmo pedido, sem expor os identificadores originais.
+### 6.1. Campos removidos
 
-Essa etapa permitiu disponibilizar uma versão pública da base, reduzindo a exposição de informações pessoais.
+Foram removidos os seguintes campos da versão anonimizada:
 
-## 7. Resultado da preparação
+- ID do pedido original;
+- Pedido FBS;
+- Número de rastreamento;
+- Nome de usuário do comprador;
+- Nome do destinatário;
+- Telefone;
+- Endereço de entrega;
+- Bairro;
+- CEP.
 
-Ao final do processo, foi obtida uma base consolidada e anonimizada, organizada para dar continuidade ao projeto.
+### 6.2. Criação de identificador anonimizado
 
-O trabalho realizado no Excel estabeleceu a primeira camada de preparação dos dados e criou condições para avançar para as próximas ferramentas.
+Para preservar a possibilidade de relacionar diferentes registros pertencentes ao mesmo pedido, foi criado um novo campo chamado:
 
-## 8. Próximas etapas
+`ID_PEDIDO_ANONIMIZADO`
 
-A evolução do projeto seguirá com:
+Esse identificador substituiu o código original do pedido, mantendo a relação entre os registros sem expor diretamente o identificador utilizado na operação comercial.
 
-1. Importação da base para um banco de dados SQLite.
-2. Exploração e validação dos dados utilizando SQL.
-3. Aplicação de consultas para análise de vendas.
-4. Desenvolvimento de indicadores de desempenho.
-5. Construção de dashboards interativos no Power BI.
+### 6.3. Resultado
 
-## 9. Tecnologias utilizadas
+A versão anonimizada anteriormente preparada passou a conter 47 colunas, preservando as informações necessárias para as análises comerciais e removendo os campos pessoais e identificadores mencionados.
 
-- Microsoft Excel — consolidação, organização, padronização e análise exploratória.
-- Fórmulas SE e CONT.SE — classificação condicional dos produtos.
-- GitHub — versionamento e documentação do projeto.
+A anonimização foi realizada para reduzir a exposição de informações e permitir a utilização da base em um portfólio público.
 
-## 10. Transformações realizadas — exemplos da base
+Antes da publicação, a versão final deve ser revisada para verificar a ausência de dados pessoais, identificadores indiretos e informações comerciais confidenciais.
 
-### 10.1. Redução e organização das colunas
+## 7. Padronização dos formatos dos dados
 
-A base de origem, identificada como Livro 1.0, contém 3.960 registros e 55 colunas.
+Foi realizada a organização dos formatos das colunas no Excel, diferenciando os campos conforme sua natureza.
 
-Na versão Livro 3.0, a estrutura passou a apresentar 3.960 registros e 37 colunas.
+Os dados foram organizados em três tipos principais:
 
-Essa etapa resultou em uma estrutura mais objetiva, reunindo informações relevantes para a análise comercial, como identificação do produto, categoria, quantidade, valores, data, horário e localização.
+### 7.1. Dados numéricos
 
-**Exemplo:**
+Identificação dos campos que armazenam quantidades e valores utilizados em cálculos e operações matemáticas.
 
-| Versão | Quantidade de colunas |
-|---|---:|
-| Livro 1.0 | 55 |
-| Livro 3.0 | 37 |
+### 7.2. Dados monetários
 
-### 10.2. Padronização dos campos
+Organização dos campos financeiros para facilitar a leitura e interpretação dos valores relacionados às vendas e ao faturamento.
 
-Foram organizados nomes de campos para facilitar a identificação das informações.
+### 7.3. Dados textuais
 
-**Exemplos de correspondência entre os arquivos:**
+Organização dos campos que armazenam descrições de produtos, categorias e outras informações em formato de texto.
 
-| Campo de origem | Campo organizado |
-|---|---|
-| ID do pedido | ID_pedido |
-| Status do pedido | Status_pedido |
-| Nome do Produto | PRODUTO |
-| Nome da variação | VARIAÇÃO |
-| Data de criação do pedido | DATA_PEDIDO |
-| Hora de criação do pedido | HORA_DO_PEDIDO |
+### 7.4. Benefícios
 
-### 10.3. Organização dos valores comerciais
+- Melhorar a interpretação dos dados;
+- Facilitar cálculos e operações matemáticas;
+- Padronizar a apresentação das informações;
+- Evitar problemas relacionados à interpretação dos tipos de dados;
+- Preparar a base para utilização em SQL e Power BI.
 
-A versão consolidada apresenta campos específicos para análise financeira e operacional.
+## 8. Formatação e apresentação da tabela
 
-Entre eles:
+A tabela foi organizada buscando uma apresentação simples e funcional.
 
-- Preço original;
-- Preço acordado;
-- Quantidade;
-- Subtotal;
-- Valor total;
-- Valor do frete;
-- Taxa de comissão;
-- Taxa de serviço.
+O cabeçalho foi mantido sem aplicação de cores de fundo ou destaques coloridos, priorizando uma apresentação limpa e facilitando a identificação dos campos.
 
-**Exemplo de registro observado na base:**
+Também foram consideradas a organização das colunas de data, horário e categoria, além da diferenciação dos formatos numéricos, monetários e textuais.
 
-| Indicador | Valor |
-|---|---:|
-| Preço acordado | R$ 18,90 |
-| Quantidade | 1 |
-| Subtotal | R$ 18,90 |
-| Frete | R$ 12,04 |
+## 9. Preparação da base para banco de dados SQL
 
-Esses campos permitem desenvolver análises de faturamento, volume comercializado e custos associados às vendas.
+Após as etapas de limpeza, padronização, classificação e anonimização, a tabela foi estruturada considerando sua futura utilização em um banco de dados SQL.
 
-### 10.4. Categorização dos produtos
+O objetivo foi organizar as informações de maneira consistente, facilitando a importação e a realização de consultas.
 
-A base consolidada apresenta uma coluna específica de categoria, permitindo agrupar produtos por famílias comerciais.
+### 9.1. Preparações realizadas
 
-**Exemplos encontrados:**
+- Consolidação dos dados em uma única tabela;
+- Tratamento de células vazias;
+- Separação de data e horário;
+- Padronização dos formatos numéricos, monetários e textuais;
+- Criação da coluna de classificação dos produtos;
+- Remoção de informações pessoais e identificadores;
+- Criação de identificador anonimizado para os pedidos;
+- Organização dos campos para facilitar sua utilização em consultas SQL.
 
-- Massa Plástica;
-- Thinner e Solventes;
-- Fitas Crepe;
-- Catalisadores;
-- Gesso;
-- Colas e Adesivos;
-- Discos de Corte.
+### 9.2. Aplicações futuras
 
-Essa classificação permite comparar o desempenho das categorias e identificar quais grupos possuem maior participação nas vendas.
+Com a base estruturada, será possível desenvolver consultas para:
 
-### 10.5. Organização temporal
+- Calcular faturamento e quantidade de vendas;
+- Agrupar resultados por produto e categoria;
+- Analisar vendas por período e horário;
+- Identificar tendências e padrões comerciais;
+- Criar indicadores de desempenho;
+- Preparar os dados para visualização no Power BI.
 
-A base possui campos separados para data e horário dos pedidos.
+## 10. Resultado da etapa de preparação dos dados
 
-Exemplo de registro:
+O Microsoft Excel foi utilizado como ferramenta de preparação e transformação dos dados, permitindo organizar uma base consolidada de vendas para as próximas etapas do projeto.
 
-- Data: 02/01/2026;
-- Horário: 14:10:00;
-- Mês de origem: JANEIRO.
+O trabalho envolveu atividades de limpeza, padronização, transformação de campos, classificação de produtos, anonimização e estruturação das informações.
 
-Essa estrutura permite investigar padrões de vendas por dia da semana, mês e horário.
+Essa etapa estabeleceu a base necessária para dar continuidade ao projeto utilizando SQL, SQLite, DBeaver e Power BI.
 
-### 10.6. Preparação da versão pública
+## 11. Tecnologias utilizadas
 
-Foi criada uma versão CSV com 33 colunas e 3.960 registros, com nomes de campos padronizados e sem campos de nome de usuário, telefone, endereço de entrega, bairro ou CEP.
+- Microsoft Excel: consolidação, limpeza, transformação e preparação dos dados.
+- SQL: linguagem prevista para consultas e manipulação dos dados.
+- SQLite: banco de dados para armazenamento e consulta.
+- DBeaver: ferramenta para gerenciamento e execução de consultas SQL.
+- Power BI: ferramenta para análise e visualização dos indicadores.
+- GitHub: documentação e versionamento do projeto.
 
-A versão pública deve passar por uma revisão adicional de privacidade antes de ser disponibilizada no GitHub.
+## 12. Considerações finais
 
-### 10.7. Resultado
+A preparação dos dados foi uma etapa fundamental do projeto SalesPulse Analytics.
 
-As transformações estruturais observadas reduziram a quantidade de colunas de 55 para 37 na versão consolidada e para 33 na versão CSV pública, mantendo os 3.960 registros.
+Mais do que organizar uma planilha, o trabalho buscou transformar dados operacionais em uma base estruturada, padronizada e adequada para análises.
 
-A base está organizada para dar continuidade ao processo de exploração, validação e análise utilizando SQL e Power BI.
+O processo também considerou a proteção das informações dos clientes e a preparação dos dados para utilização em ferramentas de análise e bancos de dados.
+
+Com essa etapa concluída, o projeto avança para a utilização de SQL, permitindo explorar os dados, desenvolver consultas analíticas e gerar informações relevantes sobre o desempenho das vendas.
+
