@@ -1,4 +1,4 @@
-
+CODIGO CRIADO VISANDO O DESEMPENHO COMERCIAL
 -- PROJETO: SalesPulse Analytics
 -- ANALISE: Indicadores Comerciais Mensais
 -- FERRAMENTA: SQLite
