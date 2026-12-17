@@ -1,0 +1,175 @@
+# Relatório de Comportamento dos Clientes — Shopee (jan–jun/2026)
+
+#1.Análise do comportamento de compra dos clientes de uma loja de materiais de construção na Shopee, feita com SQL sobre um banco SQLite 
+
+
+#Frequência de compra (quantos clientes compram uma vez ou voltam)
+#Resumindo: 3,242 clientes so compraram 1vez totalizando 97,4% dos pedidos, 75 clientes compraram 2 vezes totalizando 2,3% dos pedidos e 10 clientes fizeram de 3 a 5 compras totslizando 0,3%
+
+WITH cli AS (
+    SELECT nome_de_usuario_comprador AS cliente,
+           COUNT(DISTINCT id_do_pedido) AS pedidos
+    FROM vendas
+    WHERE status_do_pedido = 'Concluído'
+    GROUP BY nome_de_usuario_comprador
+)
+SELECT
+    CASE WHEN pedidos = 1 THEN '1 compra'
+         WHEN pedidos = 2 THEN '2 compras'
+         WHEN pedidos BETWEEN 3 AND 5 THEN '3 a 5 compras'
+         ELSE '6+ compras' END                   AS faixa,
+    COUNT(*)                                     AS clientes,
+    ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM cli), 1) AS pct
+FROM cli
+GROUP BY faixa
+ORDER BY MIN(pedidos);
+
+
+
+**Privacidade:** este relatório contém apenas dados agregados. Nenhum cliente é identificado.
+## 2. Clientes novos x recorrentes por mês
+## Pedidos feitos por clientes na primeira compra (novos) e em compras seguintes (recorrentes):
+## Melhores clientes (gasto, pedidos, primeira e última compra)
+
+
+
+
+SELECT
+    nome_de_usuario_comprador                    AS cliente,
+    COUNT(DISTINCT id_do_pedido)                 AS pedidos,
+    ROUND(SUM(subtotal_do_produto), 2)           AS total_gasto,
+    MIN(data_criacao_pedido)                     AS primeira_compra,
+    MAX(data_criacao_pedido)                     AS ultima_compra
+FROM vendas
+WHERE status_do_pedido = 'Concluído'
+GROUP BY nome_de_usuario_comprador
+ORDER BY pedidos DESC
+LIMIT 50;
+
+
+
+## 3. Valor dos clientes recorrentes
+## Tipo de cliente | Clientes | Gasto médio por cliente | Ticket médio por pedido |
+ 
+**IMPORTANTE** Os recorrentes representam **2,6% dos clientes**, mas geram **R$ 4.863,83 (6,5%)** do faturamento.
+## Entre os 85 recorrentes, 76 recompraram em dias diferentes. 
+## O tempo entre a primeira e a segunda compra teve **mediana de 23,5 dias** e média de 40 dias.
+## Os outros 9 fizeram mais de um pedido no mesmo dia.
+
+
+WITH p AS (
+    SELECT DISTINCT nome_de_usuario_comprador AS cliente,
+           id_do_pedido, mes_origem, data_criacao_pedido AS d
+    FROM vendas
+    WHERE status_do_pedido = 'Concluído'
+),
+r AS (
+    SELECT *, ROW_NUMBER() OVER (
+               PARTITION BY cliente ORDER BY d, id_do_pedido) AS n
+    FROM p
+)
+SELECT mes_origem AS mes,
+       SUM(n = 1) AS novos,
+       SUM(n > 1) AS recorrentes
+FROM r
+GROUP BY mes_origem
+ORDER BY CASE mes_origem
+    WHEN 'JANEIRO' THEN 1 WHEN 'FEVEREIRO' THEN 2 WHEN 'MARÇO' THEN 3
+    WHEN 'ABRIL' THEN 4 WHEN 'MAIO' THEN 5 WHEN 'JUNHO' THEN 6 END;
+
+
+
+## 4. Perfil dos pedidos 
+## Segundo a análise realizada, a faixa de valor do pedido x Pedidos.
+## Até R$ 15 | 121 | 3,5% |
+## R$ 15 a R$ 30 | 2.924 | 85,3% |
+## R$ 30 a R$ 60 | 340 | 9,9% |
+## Acima de R$ 60 | 44 | 1,3% |
+
+
+
+
+SELECT CASE WHEN t < 15 THEN 'Até R$ 15'
+            WHEN t < 30 THEN 'R$ 15 a R$ 30'
+            WHEN t < 60 THEN 'R$ 30 a R$ 60'
+            ELSE 'Acima de R$ 60' END AS faixa,
+       COUNT(*) AS pedidos
+FROM (
+    SELECT id_do_pedido, SUM(subtotal_do_produto) AS t
+    FROM vendas
+    WHERE status_do_pedido = 'Concluído'
+    GROUP BY id_do_pedido
+)
+GROUP BY faixa
+ORDER BY MIN(t);
+
+
+
+
+
+## 5. Localização dos clientes
+
+## Segundo a análise de dados realizada com melhor desempenho:
+| Estado | Clientes | Pedidos | Faturamento | % do total |
+| São Paulo | 864 | 881 | R$ 18.938,84 | 25,2% |
+| Minas Gerais | 660 | 690 | R$ 15.887,40 | 21,1% |
+| Rio de Janeiro | 372 | 379 | R$ 8.095,65 | 10,8% |
+| Paraná | 203 | 213 | R$ 4.705,35 | 6,3% |
+| Rio Grande do Sul | 178 | 185 | R$ 4.196,97 | 5,6% |
+| Bahia | 192 | 196 | R$ 3.916,48 | 5,2% |
+
+
+SELECT
+    uf                                           AS estado,
+    COUNT(DISTINCT nome_de_usuario_comprador)    AS clientes,
+    COUNT(DISTINCT id_do_pedido)                 AS pedidos,
+    ROUND(SUM(subtotal_do_produto), 2)           AS faturamento
+FROM vendas
+WHERE status_do_pedido = 'Concluído'
+GROUP BY uf
+ORDER BY faturamento DESC;
+
+
+
+
+## 6. Cancelamentos
+ 
+## Taxa de cancelamento = pedidos cancelados ÷ total de pedidos do mês.
+## A taxa geral no semestre é de **11,6%**. Abril teve o pico (14,3%).
+
+
+| Mês | Pedidos | Cancelados | Taxa |
+| Janeiro | 276 | 26 | 9,4% |
+| Fevereiro | 438 | 42 | 9,6% |
+| Março | 648 | 76 | 11,7% |
+| Abril | 497 | 71 | 14,3% |
+| Maio | 931 | 100 | 10,7% |
+| Junho | 1.091 | 137 | 12,6% |
+
+
+SELECT
+    mes_origem                                   AS mes,
+    COUNT(DISTINCT id_do_pedido)                 AS pedidos,
+    COUNT(DISTINCT CASE WHEN status_do_pedido = 'Cancelado'
+                        THEN id_do_pedido END)   AS cancelados,
+    ROUND(100.0 * COUNT(DISTINCT CASE WHEN status_do_pedido = 'Cancelado'
+                                      THEN id_do_pedido END)
+          / COUNT(DISTINCT id_do_pedido), 1)     AS taxa_cancelamento
+FROM vendas
+GROUP BY mes_origem
+ORDER BY CASE mes_origem
+    WHEN 'JANEIRO' THEN 1 WHEN 'FEVEREIRO' THEN 2 WHEN 'MARÇO' THEN 3
+    WHEN 'ABRIL' THEN 4 WHEN 'MAIO' THEN 5 WHEN 'JUNHO' THEN 6 END;
+ 
+
+
+
+
+
+
+
+
+
+
+
+
