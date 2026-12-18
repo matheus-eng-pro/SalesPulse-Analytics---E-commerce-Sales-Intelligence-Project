@@ -1,0 +1,20 @@
+### Desempenho por produto visando o número de pedidos, as unidades que foram vendidas e faturamento.
+##SQL
+  
+SELECT
+    no_de_referencia_do_sku_principal            AS sku,
+    categoria,
+    MAX(nome_do_produto)                         AS produto,
+    COUNT(DISTINCT id_do_pedido)                 AS pedidos,
+    SUM(quantidade)                              AS unidades,
+    ROUND(SUM(subtotal_do_produto), 2)           AS faturamento
+FROM vendas
+WHERE status_do_pedido = 'Concluído'
+GROUP BY no_de_referencia_do_sku_principal, categoria
+ORDER BY faturamento DESC;
+
+## Observações sobre os dados
+
+- Apenas pedidos com status **Concluído** entram nos cálculos de faturamento.
+- Usa-se `subtotal_do_produto`, e não `valor_total`, porque este se repete em cada item de pedidos com mais de um produto e duplicaria a soma.
+- Alguns SKUs aparecem com mais de uma categoria ou nome. Por isso as consultas agrupam por SKU e categoria.
